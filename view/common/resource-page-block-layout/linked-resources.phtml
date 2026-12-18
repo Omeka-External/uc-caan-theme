@@ -13,7 +13,20 @@ $collapseAllText = $this->translate('Collapse all');
             <h3 class="resources-linked__heading"><?php echo $this->translate('Linked resources'); ?></h3>
             <button class="resources-linked__expand-collapse-btn"><?php echo $expandAllText; ?></button>
         </div>
-        <?php echo $this->linkedResources($resource); ?>
+        <?php
+        // The linkedResources helper (async loading) was added in Omeka S
+        // 4.2. On 4.1, render the linked resources inline instead.
+        if ($this->getHelperPluginManager()->has('linkedResources')) {
+            echo $this->linkedResources($resource);
+        } else {
+            echo $resource->displaySubjectValues([
+                'page' => $this->params()->fromQuery('page', 1),
+                'perPage' => $this->siteSetting('pagination_per_page', $this->setting('pagination_per_page', 25)),
+                'resourceProperty' => $this->params()->fromQuery('resource_property'),
+                'siteId' => $siteId,
+            ]);
+        }
+        ?>
     </div>
 <?php endif; ?>
 
