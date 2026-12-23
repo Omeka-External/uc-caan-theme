@@ -5,11 +5,13 @@ const browseScripts = () => {
         const resourceItems = resourcesSet.querySelectorAll('.resource');
         const layoutToggles = resourcesSet.parentElement.querySelectorAll('.layout-toggle button');
 
+        let msnry;
+
         const initMasonryGrid = () => {
             if (resourcesSet.classList.contains('resource-grid')) {
                 // Masonry
                 const createMasonryInstance = () => {
-                    var msnry = new Masonry(resourcesSet, {
+                    msnry = new Masonry(resourcesSet, {
                         itemSelector: '.resource',
                         columnWidth: '.grid-sizer',
                         gutter: '.gutter-sizer',
@@ -22,12 +24,20 @@ const browseScripts = () => {
                 if (document.readyState === 'complete') {
                     createMasonryInstance();
                 } else {
-                    window.onload = function () {
-                        createMasonryInstance();
-                    }
+                    window.addEventListener('load', createMasonryInstance);
                 }
             }
         }
+
+        // Lazy-loaded images can finish after the grid is laid out, which
+        // changes item heights. Lay the grid out again when each one loads.
+        resourcesSet.querySelectorAll('img').forEach((img) => {
+            img.addEventListener('load', () => {
+                if (msnry && resourcesSet.classList.contains('resource-grid')) {
+                    msnry.layout();
+                }
+            });
+        });
 
         initMasonryGrid();
 
